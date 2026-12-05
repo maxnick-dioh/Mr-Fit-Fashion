@@ -8,6 +8,9 @@ const navigationLinks = [
   { href: "#about", label: "About" },
   { href: "#services", label: "Services" },
   { href: "#gallery", label: "Gallery" },
+  { href: "/location", label: "Location" },
+  { href: "/account/orders", label: "Shipment" },
+  { href: "/collection", label: "Collection" },
   { href: "#contact", label: "Contact" },
 ];
 
@@ -49,7 +52,7 @@ export default function HomeNavbar() {
         </nav>
 
         <a href="#contact" className="button button-gold nav-cta" onClick={closeMenu}>
-          Book a Consultation
+          Consultation
         </a>
 
         <div className="nav-auth">
