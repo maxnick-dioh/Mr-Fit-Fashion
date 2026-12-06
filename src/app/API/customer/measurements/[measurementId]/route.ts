@@ -37,8 +37,9 @@ export async function PATCH(request: Request, { params }: Context) {
 
     const { measurementId } = await params;
 
-    const existing = await prisma.measurementProfile.findFirst({
+   const existing = await prisma.measurementProfile.findFirst({
       where: { id: measurementId, userId: user.id },
+      select: { id: true },
     });
 
     if (!existing) {
@@ -156,6 +157,7 @@ export async function DELETE(_request: Request, { params }: Context) {
 
     const existing = await prisma.measurementProfile.findFirst({
       where: { id: measurementId, userId: user.id },
+      select: { id: true },
     });
 
     if (!existing) {
@@ -164,6 +166,7 @@ export async function DELETE(_request: Request, { params }: Context) {
 
     await prisma.measurementProfile.delete({
       where: { id: measurementId },
+      select: {id: true},
     });
 
     return NextResponse.json({ message: "Measurement profile deleted successfully." });
