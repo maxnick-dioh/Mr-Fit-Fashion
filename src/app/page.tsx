@@ -3,6 +3,8 @@ import BookingForm from "@/components/BookingForm";
 import HomeNavbar from "@/components/HomeNavbar";
 import Image from "next/image";
 import Link from "next/link";
+import TypewriterText from "@/components/TypewriterText";
+import HeroSlideshow from "@/components/HeroSlideshow";
 
 
 const services = [
@@ -54,9 +56,14 @@ export default function Home() {
           <p className="eyebrow">PREMIUM FASHION DESIGNER</p>
 
           <h1>
+            <TypewriterText
+            />
+            <br />
             Custom Looks.
             <br />
-            <span>Timeless Elegance.</span>
+            <span>Your Destination
+              For Bespoke Design
+            </span>
           </h1>
 
           <p className="hero-description">
@@ -82,19 +89,7 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="hero-image">
-          <Image
-            src="/images/image2.jpg"
-            alt="Elegant menswear styling Bespoke Suits"
-            width={800}
-            height={1000}
-            unoptimized
-          />
-          <div className="image-caption">
-            <span>THE ART OF</span>
-            <strong>PERSONAL STYLE</strong>
-          </div>
-        </div>
+        <HeroSlideshow />
       </section>
 
       <section id="services" className="services section-light">

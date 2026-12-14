@@ -1,4 +1,4 @@
-.orders-page { --ord-black:#101010; --ord-ivory:#f8f6f1; --ord-gold:#c6a15b; min-height:100vh; overflow:hidden; background:#fbf9f5; color:#171614; font-family:Arial,Helvetica,sans-serif; }
+.orders-page { --ord-black:#101010; --ord-ivory:#f8f6f1; --ord-gold:#c6a15b; min-height:100vh; overflow:clip; background:#fbf9f5; color:#171614; font-family:Arial,Helvetica,sans-serif; }
 .orders-page *, .orders-page *::before, .orders-page *::after { box-sizing:border-box; }
 .orders-page a { color:inherit; }
 .orders-page button,.orders-page input { font:inherit; }

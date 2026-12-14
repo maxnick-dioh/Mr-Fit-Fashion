@@ -4,7 +4,7 @@
   --gold: #c6a15b;
   --muted: #77736d;
   min-height: 100vh;
-  overflow: hidden;
+  overflow: clip;
   background: #fbfaf8;
   color: var(--ink);
   font-family: Arial, Helvetica, sans-serif;

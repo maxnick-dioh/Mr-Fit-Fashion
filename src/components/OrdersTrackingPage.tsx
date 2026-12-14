@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import LogoutButton from "@/components/LogoutButton";
+import HomeNavbar from "@/components/HomeNavbar";
 
 type OrdersTrackingPageProps = { customerName: string; customerEmail: string };
 
@@ -30,35 +31,14 @@ function SocialIcons() {
 }
 
 export default function OrdersTrackingPage({ customerName, customerEmail }: OrdersTrackingPageProps) {
-  const [cartCount, setCartCount] = useState(0);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [satellite, setSatellite] = useState(false);
   const [zoom, setZoom] = useState(1);
 
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("maxnick_couture_cart_v1");
-      const parsed: unknown = saved ? JSON.parse(saved) : [];
-      if (Array.isArray(parsed)) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- read the existing cart count after hydration.
-        setCartCount(parsed.reduce((count, item) => count + (typeof item?.quantity === "number" ? item.quantity : 0), 0));
-      }
-    } catch {
-      setCartCount(0);
-    }
-  }, []);
-
   return (
     <main className="orders-page">
-      <div className="orders-topbar"><div className="orders-top-contact"><a href="tel:+237678123456">☎ &nbsp;+237 6 78 12 34 56</a><a href="mailto:info@maxnickcouture.com">✉ &nbsp;info@maxnickcouture.com</a></div><div className="orders-follow"><span>Follow Us:</span><SocialIcons /></div></div>
-      <header className="orders-header">
-        <Link href="/" className="orders-brand" aria-label="Maxnick Couture home"><span className="orders-monogram">MC</span><span><strong>MAXNICK</strong><small>COUTURE</small></span></Link>
-        <button type="button" className="orders-menu-toggle" aria-expanded={menuOpen} aria-label={menuOpen ? "Close navigation" : "Open navigation"} onClick={() => setMenuOpen((open) => !open)}><span /><span /><span /></button>
-        <nav className={`orders-nav${menuOpen ? " open" : ""}`} aria-label="Main navigation"><Link href="/" onClick={() => setMenuOpen(false)}>Home</Link><Link href="/collection" onClick={() => setMenuOpen(false)}>Collections</Link><Link href="/#about" onClick={() => setMenuOpen(false)}>About</Link><Link href="/#services" onClick={() => setMenuOpen(false)}>Services</Link><Link href="/location" onClick={() => setMenuOpen(false)}>Location</Link><Link href="/account/orders" className="active" aria-current="page" onClick={() => setMenuOpen(false)}>Shipment Tracking</Link><Link href="/#contact" onClick={() => setMenuOpen(false)}>Contact</Link></nav>
-        <div className="orders-actions"><Link href="/collection#products" aria-label="Search collections"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg></Link><Link href="/account" aria-label="Customer account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3-7 8-7s8 3 8 7" /></svg></Link><Link href="/collection?cart=open" className="orders-cart" aria-label={`Open shopping cart, ${cartCount} items`}><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 12h11L21 8H6" /><circle cx="9" cy="20" r="1" /><circle cx="18" cy="20" r="1" /></svg><span>{cartCount}</span></Link></div>
-      </header>
+      <HomeNavbar />
 
       <section className="orders-hero"><div className="orders-hero-shade" /><div className="orders-hero-copy"><p>My Orders &amp;</p><h1>Shipment Tracking</h1><span>Track your orders in real-time and stay updated until delivery.</span><i /></div></section>
 

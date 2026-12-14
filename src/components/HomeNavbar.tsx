@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+
 
 const navigationLinks = [
   { href: "#", label: "Home" },
@@ -16,6 +18,8 @@ const navigationLinks = [
 
 export default function HomeNavbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const pathname = usePathname();
+  const sectionHref = (section: string) => pathname === "/" ? section : `/${section}`;
 
   function closeMenu() {
     setIsOpen(false);
@@ -23,7 +27,7 @@ export default function HomeNavbar() {
 
   return (
     <header className={`navbar${isOpen ? " menu-open" : ""}`}>
-      <a href="#" className="brand" onClick={closeMenu}>
+      <a href={pathname === "/" ? "#" : "/"} className="brand" onClick={closeMenu}>
         <span className="brand-mark">L</span>
         <span className="brand-name">LOUISO FITS</span>
         <span className="brand-tagline">STYLE · CLASS · YOU</span>
@@ -45,13 +49,13 @@ export default function HomeNavbar() {
       <div className="navbar-menu" id="primary-navigation">
         <nav className="nav-links" aria-label="Main navigation">
           {navigationLinks.map(({ href, label }) => (
-            <a href={href} key={label} onClick={closeMenu}>
+            <a href={href.startsWith("#") ? sectionHref(href) : href} key={label} onClick={closeMenu}>
               {label}
             </a>
           ))}
         </nav>
 
-        <a href="#contact" className="button button-gold nav-cta" onClick={closeMenu}>
+        <a href={sectionHref("#contact")} className="button button-gold nav-cta" onClick={closeMenu}>
           Consultation
         </a>
 

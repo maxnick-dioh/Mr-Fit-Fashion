@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import HomeNavbar from "@/components/HomeNavbar";
 
 const phoneDisplay = "+237 6 78 12 34 56";
 const phoneNumber = "+237678123456";
@@ -21,22 +22,7 @@ function SocialMarks() {
 }
 
 export default function LocationPage() {
-  const [cartCount, setCartCount] = useState(0);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [activePhoto, setActivePhoto] = useState<number | null>(null);
-
-  useEffect(() => {
-    try {
-      const savedCart = localStorage.getItem("maxnick_couture_cart_v1");
-      const parsed: unknown = savedCart ? JSON.parse(savedCart) : [];
-      if (Array.isArray(parsed)) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- read the existing cart count once after hydration.
-        setCartCount(parsed.reduce((count, item) => count + (typeof item?.quantity === "number" ? item.quantity : 0), 0));
-      }
-    } catch {
-      setCartCount(0);
-    }
-  }, []);
 
   function moveGallery(direction: -1 | 1) {
     setActivePhoto((current) => {
@@ -47,18 +33,7 @@ export default function LocationPage() {
 
   return (
     <main className="location-page">
-      <div className="location-topbar">
-        <div className="topbar-contact"><a href={`tel:${phoneNumber}`}>☎ <span>{phoneDisplay}</span></a><a href={`mailto:${emailAddress}`}>✉ <span>{emailAddress}</span></a></div>
-        <div className="topbar-social"><span>Follow Us:</span><SocialMarks /></div>
-      </div>
-      <header className="location-header">
-        <Link href="/" className="location-brand" aria-label="Maxnick Couture home"><span className="location-monogram">MC</span><span><strong>MAXNICK</strong><small>COUTURE</small></span></Link>
-        <button type="button" className="location-menu-toggle" aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}><span /><span /><span /></button>
-        <nav className={`location-nav${menuOpen ? " menu-open" : ""}`} aria-label="Main navigation">
-          <Link href="/" onClick={() => setMenuOpen(false)}>Home</Link><Link href="/collection" onClick={() => setMenuOpen(false)}>Collections</Link><Link href="/#about" onClick={() => setMenuOpen(false)}>About</Link><Link href="/#services" onClick={() => setMenuOpen(false)}>Services</Link><Link href="/location" className="active" aria-current="page" onClick={() => setMenuOpen(false)}>Location</Link><Link href="/account/orders" onClick={() => setMenuOpen(false)}>Shipment Tracking</Link><Link href="/#contact" onClick={() => setMenuOpen(false)}>Contact</Link>
-        </nav>
-        <div className="location-actions"><Link href="/collection#products" aria-label="Search collections"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg></Link><Link href="/account" aria-label="Customer account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3-7 8-7s8 3 8 7" /></svg></Link><Link href="/collection?cart=open" className="location-cart" aria-label={`Open the existing shopping cart, ${cartCount} items`}><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 12h11L21 8H6" /><circle cx="9" cy="20" r="1" /><circle cx="18" cy="20" r="1" /></svg><span>{cartCount}</span></Link></div>
-      </header>
+      <HomeNavbar />
 
       <section className="location-hero">
         <div className="location-hero-shade" />

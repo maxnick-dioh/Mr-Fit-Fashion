@@ -117,6 +117,7 @@ header {
   border-radius: 50px;
 }
 
+
 .button {
   display: inline-flex;
   align-items: center;
@@ -167,7 +168,7 @@ header {
 
 .eyebrow {
   color: #b28c4c;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 3px;
   margin: 0 0 19px;
@@ -184,7 +185,7 @@ header {
 }
 
 .hero h1 {
-  font-size: clamp(42px, 5vw, 69px);
+  font-size: clamp(42px, 20px, 69px);
   letter-spacing: -2px;
   margin: 0;
 }
@@ -229,6 +230,17 @@ header {
   overflow: hidden;
 }
 
+.hero-slide {
+  z-index: 0;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 900ms ease-in-out;
+}
+
+.hero-slide.is-active {
+  opacity: 1;
+}
+
 .hero-image::after {
   content: "";
   position: absolute;
@@ -252,6 +264,66 @@ header {
 
 .image-caption strong {
   color: var(--gold);
+}
+
+.hero-slide-arrow {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  transform: translateY(-50%);
+  border: 1px solid rgba(216, 177, 109, 0.6);
+  border-radius: 50%;
+  background: rgba(7, 20, 33, 0.48);
+  color: var(--white);
+  font-size: 31px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.hero-slide-arrow:hover {
+  background: rgba(7, 20, 33, 0.82);
+}
+
+.hero-slide-previous { left: 18px; }
+.hero-slide-next { right: 18px; }
+
+.hero-slide-dots {
+  position: absolute;
+  z-index: 2;
+  right: 9%;
+  bottom: 7%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.hero-slide-dots button {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.hero-slide-dots button.is-active {
+  width: 22px;
+  border-color: var(--gold);
+  border-radius: 8px;
+  background: var(--gold);
+}
+
+.hero-slide-arrow:focus-visible,
+.hero-slide-dots button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
 }
 
 .section-light {
@@ -531,6 +603,7 @@ header {
     gap: 16px;
     padding: 16px 2px 3px;
   }
+
 
   .navbar.menu-open .navbar-menu {
     display: flex;
@@ -2064,4 +2137,39 @@ header {
   cursor: pointer;
   border: 1px solid #ddd;
   border-radius: 5px;
+}
+
+.typewriter {
+  display: inline-block;
+  color: #a78bfa;
+  font-weight: 700;
+}
+
+.cursor {
+  display: inline-block;
+  margin-left: 3px;
+  animation: blink 0.7s infinite;
+  color: #a78bfa;
+}
+
+@keyframes blink {
+  0%, 100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide,
+  .hero-slide-arrow,
+  .hero-slide-dots button {
+    transition: none;
+  }
+
+  .cursor {
+    animation: none;
+  }
 }

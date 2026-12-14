@@ -1,4 +1,4 @@
-.location-page { --loc-black:#101010; --loc-ivory:#f8f6f1; --loc-gold:#c6a15b; --loc-text:#191815; min-height:100vh; overflow:hidden; background:#faf8f4; color:var(--loc-text); font-family:Arial,Helvetica,sans-serif; }
+.location-page { --loc-black:#101010; --loc-ivory:#f8f6f1; --loc-gold:#c6a15b; --loc-text:#191815; min-height:100vh; overflow:clip; background:#faf8f4; color:var(--loc-text); font-family:Arial,Helvetica,sans-serif; }
 .location-page *, .location-page *::before, .location-page *::after { box-sizing:border-box; }
 .location-page a { color:inherit; }
 .location-page button,.location-page input { font:inherit; }

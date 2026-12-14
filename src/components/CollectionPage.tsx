@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
+import HomeNavbar from "@/components/HomeNavbar";
 
 type Category = "suits" | "native" | "senator" | "english" | "children" | "streetwear";
 type Product = {
@@ -147,18 +148,7 @@ export default function CollectionPage() {
 
   return (
     <main className="collection-page">
-      <div className="top-strip"><span>✦ &nbsp; Tailored with care in Cameroon</span><span>Elegance&nbsp; · &nbsp;Quality&nbsp; · &nbsp;Style</span></div>
-      <header className="collection-header">
-        <Link href="/" className="brand-mark" aria-label="Maxnick Couture home"><span className="brand-monogram">MC</span><span className="brand-copy"><strong>MAXNICK</strong><small>COUTURE</small></span></Link>
-        <nav className="collection-nav" aria-label="Main navigation">
-          <Link href="/">Home</Link><Link href="/collection" className="active" aria-current="page">Collections</Link><Link href="/#about">About</Link><Link href="/#services">Services</Link><Link href="/location">Location</Link><Link href="/account/orders">Shipment Tracking</Link><Link href="/#contact">Contact</Link>
-        </nav>
-        <div className="header-actions">
-          <button type="button" aria-label="Search products" onClick={() => document.getElementById("product-search")?.focus()}><Icon name="search" /></button>
-          <Link href="/account" aria-label="Account"><Icon name="user" /></Link>
-          <button type="button" className="cart-trigger" aria-label={`Shopping cart, ${cartCount} items`} onClick={() => setCartOpen(true)}><Icon name="cart" /><span className="cart-count">{cartCount}</span></button>
-        </div>
-      </header>
+      <HomeNavbar />
 
       {cartOpen && <div className="cart-backdrop" onClick={() => setCartOpen(false)}><aside className="cart-drawer" role="dialog" aria-modal="true" aria-label="Your shopping cart" onClick={(event) => event.stopPropagation()}>
         <div className="cart-heading"><div><p>YOUR SELECTION</p><h2>Shopping Cart ({cartCount})</h2></div><button type="button" onClick={() => setCartOpen(false)} aria-label="Close shopping cart">×</button></div>
