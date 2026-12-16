@@ -6,7 +6,7 @@ const words = [
   "Luxury",
   "Elegance",
   "Style",
-    "Class",
+  "Class",
 ];
 
 export default function TypewriterText() {

@@ -5,8 +5,19 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import LogoutButton from "@/components/LogoutButton";
+import ProductManagement, { type AdminProduct } from "@/components/ProductManagement";
+import OrderManagement, { type AdminOrder } from "@/components/OrderManagement";
+import CustomerManagement, { type AdminCustomer } from "@/components/CustomerManagement";
+import TailoringRequestManagement from "@/components/TailoringRequestManagement";
+import AppointmentManagement from "@/components/AppointmentManagement";
+import AddressManagement from "@/components/AddressManagement";
+import MeasurementManagement, { type MeasurementProfileRecord } from "@/components/MeasurementManagement";
+import AnalyticsManagement from "@/components/AnalyticsManagement";
+import SettingsManagement from "@/components/SettingsManagement";
+import SecurityManagement from "@/components/SecurityManagement";
+import PromotionsManagement from "@/components/PromotionsManagement";
 
-type AdminDashboardProps = { adminName: string; adminEmail: string; section?: string };
+type AdminDashboardProps = { adminName: string; adminEmail: string; section?: string; products?: AdminProduct[]; orders?: AdminOrder[]; customers?: AdminCustomer[]; tailoringRequests?: React.ComponentProps<typeof TailoringRequestManagement>["requests"]; measurementProfiles?: MeasurementProfileRecord[] };
 
 const sections = [
   { id: "dashboard", label: "Dashboard", icon: "grid", href: "/admin" },
@@ -104,7 +115,7 @@ function DashboardOverview({ adminName }: { adminName: string }) {
   );
 }
 
-export default function AdminDashboard({ adminName, adminEmail, section = "dashboard" }: AdminDashboardProps) {
+export default function AdminDashboard({ adminName, adminEmail, section = "dashboard", products = [], orders = [], customers = [], tailoringRequests = [], measurementProfiles = [] }: AdminDashboardProps) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -144,8 +155,8 @@ export default function AdminDashboard({ adminName, adminEmail, section = "dashb
         </header>
 
         <div className="admin-content">
-          {search && <div className="admin-inline-message" role="status">Search is ready to connect when product, order and customer admin APIs are available.</div>}
-          {isDashboard ? <DashboardOverview adminName={adminName} /> : <section className="admin-section-page"><p className="admin-eyebrow">STORE MANAGEMENT</p><div className="section-page-heading"><div><h1>{activeSection.label}</h1><p>{sectionDescriptions[section] ?? "Manage your store administration."}</p></div><span className="section-page-icon"><Icon name={activeSection.icon} size={24} /></span></div>{section === "security" ? <div className="admin-panel security-card"><h2>Administrator account</h2><dl><div><dt>Name</dt><dd>{adminName}</dd></div><div><dt>Email</dt><dd>{adminEmail}</dd></div><div><dt>Access level</dt><dd>Administrator</dd></div></dl><p>Your active session is protected by the store authentication system.</p><LogoutButton /></div> : <div className="admin-panel section-empty-panel"><div className="admin-panel-heading"><div><h2>{activeSection.label}</h2><p>Store records and management tools</p></div></div><EmptyNotice>The existing project does not provide an admin {section.replace(/-/g, " ")} API yet. This page is ready for real store data when an authorized endpoint is available.</EmptyNotice></div>}</section>}
+          {search && !["products", "orders", "customers"].includes(section) && <div className="admin-inline-message" role="status">Search is ready to connect when product, order and customer admin APIs are available.</div>}
+          {isDashboard ? <DashboardOverview adminName={adminName} /> : section === "products" ? <ProductManagement products={products} /> : section === "orders" ? <OrderManagement orders={orders} /> : section === "customers" ? <CustomerManagement customers={customers} /> : section === "tailoring-requests" ? <TailoringRequestManagement requests={tailoringRequests ?? []} /> : section === "appointments" ? <AppointmentManagement /> : section === "addresses" ? <AddressManagement /> : section === "measurements" ? <MeasurementManagement profiles={measurementProfiles} /> : section === "analytics" ? <AnalyticsManagement /> : section === "settings" ? <SettingsManagement /> : section === "security" ? <SecurityManagement /> : section === "promotions" ? <PromotionsManagement /> : <section className="admin-section-page"><p className="admin-eyebrow">STORE MANAGEMENT</p><div className="section-page-heading"><div><h1>{activeSection.label}</h1><p>{sectionDescriptions[section] ?? "Manage your store administration."}</p></div><span className="section-page-icon"><Icon name={activeSection.icon} size={24} /></span></div><div className="admin-panel section-empty-panel"><div className="admin-panel-heading"><div><h2>{activeSection.label}</h2><p>Store records and management tools</p></div></div><EmptyNotice>The existing project does not provide an admin {section.replace(/-/g, " ")} API yet. This page is ready for real store data when an authorized endpoint is available.</EmptyNotice></div></section>}
         </div>
         <footer className="admin-footer"><span>Louiso Culture Admin</span><span>Dress with Confidence</span><span>{pathname}</span></footer>
       </section>
