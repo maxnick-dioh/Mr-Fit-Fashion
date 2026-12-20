@@ -31,6 +31,7 @@ type Measurement = {
   hips: number | string | null;
   sleeve: number | string | null;
   inseam: number | string | null;
+  outseam: number | string | null;
 };
 
 type Order = {
@@ -62,7 +63,7 @@ type Profile = {
 };
 type Section = "Profile"|"My Addresses"|"My Measurements"|"My Orders"|"My Appointments"|"My Wishlist"|"Settings"|"Security";
 const nav: {label:Section; icon:string}[] = [{label:"Profile",icon:"◉"},{label:"My Addresses",icon:"⌖"},{label:"My Measurements",icon:"／"},{label:"My Orders",icon:"▣"},{label:"My Appointments",icon:"▦"},{label:"My Wishlist",icon:"♡"},{label:"Settings",icon:"⚙"},{label:"Security",icon:"⬟"}];
-const blankMeasurements = {fullHeight:"",neck:"",shoulders:"",chest:"",bust:"",waist:"",hips:"",sleeve:"",inseam:""};
+const blankMeasurements = {fullHeight:"",neck:"",shoulders:"",chest:"",bust:"",waist:"",hips:"",sleeve:"",inseam:"",outseam:""};
 const blankAddress = {fullName:"",phone:"",country:"",region:"",city:"",street:"",postalCode:""};
 
 function Glyph({children}:{children:string}) { return <span className="dash-glyph" aria-hidden="true">{children}</span>; }
@@ -208,6 +209,7 @@ const saveMeasurements = async (e: React.FormEvent) => {
     hips: measurementForm.hips ? Number(measurementForm.hips) : null,
     sleeve: measurementForm.sleeve ? Number(measurementForm.sleeve) : null,
     inseam: measurementForm.inseam ? Number(measurementForm.inseam) : null,
+    outseam: measurementForm.outseam ? Number(measurementForm.outseam) : null,
   };
 
   if (Object.values(values).every((value) => value === null)) {
@@ -307,7 +309,35 @@ const removeMeasurement = async (id: string) => {
           <div className="dash-summary-grid"><SummaryCard title="My Addresses" subtitle="Manage your delivery addresses" icon="⌖" count={addresses.length} empty="No saved addresses yet" helper="Add an address for faster checkout." action="Add Address" onClick={()=>{openSection("My Addresses");setAddressOpen(true)}}/><SummaryCard title="My Measurements" subtitle="Your tailoring measurements" icon="／" count={measurements.length} empty="No measurements saved yet" helper="Add your measurements for perfect fit." action="Add Measurements" onClick={()=>{openSection("My Measurements");setMeasurementOpen(true)}}/><SummaryCard title="Recent Orders" subtitle="Your latest orders" icon="▣" count={orders.length} empty="No orders to show here" helper="View your order history and tracking." action="View Orders" onClick={()=>openSection("My Orders")} /></div>
         </>}
         {section==="My Addresses"&&<section className="dash-card dash-section-card"><SectionTitle icon="⌖" title="My Addresses" subtitle="Your delivery addresses" button="+ Add Address" onClick={()=>setAddressOpen(true)}/>{addresses.length? <div className="dash-record-grid">{addresses.map(a=><article className="dash-record" key={a.id}><div className="dash-record-title"><h3>{a.fullName}</h3>{a.isDefault&&<span className="dash-role">Default</span>}</div><p>{a.street}{a.postalCode?`, ${a.postalCode}`:""}</p><p>{a.city}{a.region?`, ${a.region}`:""}, {a.country}</p><p>{a.phone}</p><button className="dash-danger-link" onClick={()=>removeAddress(a.id)}>Remove</button></article>)}</div>:<Empty title="No saved addresses yet" copy="Add a delivery address for a faster checkout experience." action="Add Address" onClick={()=>setAddressOpen(true)}/>}</section>}
-        {section==="My Measurements"&&<section className="dash-card dash-section-card"><SectionTitle icon="／" title="My Measurements" subtitle="A considered fit starts with accurate measurements" button="+ Add Measurements" onClick={()=>setMeasurementOpen(true)}/><div className="dash-unit"><span>Preferred unit</span><button className={unit==="CM"?"selected":""} onClick={()=>{setUnit("CM")}}>CM</button><button className={unit==="IN"?"selected":""} onClick={()=>{setUnit("IN")}}>IN</button></div>{measurements.length?<div className="dash-record-grid">{measurements.map(m=><article className="dash-record" key={m.id}><div className="dash-record-title"><h3>{m.name}</h3><span className="dash-role">{m.unit}</span></div><div className="dash-measure-grid">{(["fullHeight","neck","shoulders","chest","bust","waist","hips","sleeve","inseam"] as const).map(k=><div key={k}><small>{k.replace(/([A-Z])/g," $1")}</small><b>{m[k]??"—"} {m[k]!==null?m.unit:""}</b></div>)}</div><button className="dash-danger-link" onClick={()=>removeMeasurement(m.id)}>Remove</button></article>)}</div>:<Empty title="No measurements saved yet" copy="Create a measurement profile for made-to-measure styling." action="Add Measurements" onClick={()=>setMeasurementOpen(true)}/>}</section>}
+        {section==="My Measurements"&&<section className="dash-card dash-section-card"><SectionTitle icon="／" title="My Measurements" subtitle="A considered fit starts with accurate measurements" button="+ Add Measurements" onClick={()=>setMeasurementOpen(true)}/><div className="dash-unit"><span>Preferred unit</span><button className={unit==="CM"?"selected":""} onClick={()=>{setUnit("CM")}}>CM</button><button className={unit==="IN"?"selected":""} onClick={()=>{setUnit("IN")}}>IN</button></div>{measurements.length?<div className="dash-record-grid">{measurements.map(m=><article className="dash-record" key={m.id}><div className="dash-record-title"><h3>{m.name}</h3><span className="dash-role">{m.unit}</span></div>
+        <div className="dash-measure-grid">
+  {([
+    "fullHeight",
+    "neck",
+    "shoulders",
+    "chest",
+    "bust",
+    "waist",
+    "hips",
+    "sleeve",
+    "inseam",
+    "outseam",
+  ] as const).map((key) => {
+    const value = m[key];
+
+    return (
+      <div key={key}>
+        <small>{key.replace(/([A-Z])/g, " $1")}</small>
+        <b>
+          {value !== null && value !== undefined && value !== ""
+            ? `${value} ${m.unit}`
+            : "—"}
+        </b>
+      </div>
+    );
+  })}
+</div>
+        <button className="dash-danger-link" onClick={()=>removeMeasurement(m.id)}>Remove</button></article>)}</div>:<Empty title="No measurements saved yet" copy="Create a measurement profile for made-to-measure styling." action="Add Measurements" onClick={()=>setMeasurementOpen(true)}/>}</section>}
         {section==="My Orders"&&<section className="dash-card dash-section-card"><SectionTitle icon="▣" title="My Orders" subtitle="Your order history and delivery progress"/>{ordersLoading?<div className="dash-loading" aria-busy="true"><span className="dash-spinner"/>Loading your orders...</div>:orders.length?<div className="dash-record-grid">{orders.map(order=><article className="dash-record" key={order.id}><div className="dash-record-title"><h3>Order #{order.id.slice(-8)}</h3><span className="dash-role">{order.status}</span></div><p>{date(order.createdAt)} · {order.items.length} {order.items.length===1?"item":"items"}</p><p>Total: {new Intl.NumberFormat("fr-FR",{style:"currency",currency:"XAF",maximumFractionDigits: 0,}).format(Number(order.totalAmount))}</p><ul>{order.items.map(item=><li key={item.id}>{item.productName} × {item.quantity}</li>)}</ul><Link className="dash-text-action" href="/account/orders">View tracking →</Link></article>)}</div>:<Empty title="No orders to show here" copy="Your order history will appear here after you place an order." action="Go to order tracking" href="/account/orders"/>}</section>}
         {section==="My Appointments"&&<section className="dash-card dash-section-card"><SectionTitle icon="▦" title="My Appointments" subtitle="Plan a visit with our tailoring team"/><Empty title="No appointment history available" copy="Appointment requests can be made through our existing booking form." action="Book Appointment" href="/remote-tailoring"/></section>}
         {section==="My Wishlist"&&<section className="dash-card dash-section-card"><SectionTitle icon="♡" title="My Wishlist" subtitle="Pieces you have your eye on"/><Empty title="Your wishlist is waiting" copy="Explore the collection and find a piece worth keeping." action="Explore Collection" href="/collection"/></section>}

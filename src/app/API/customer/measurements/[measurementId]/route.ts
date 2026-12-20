@@ -13,6 +13,7 @@ const measurementFields = [
   "hips",
   "sleeve",
   "inseam",
+  "outseam",
 ] as const;
 
 type Context = {
@@ -119,6 +120,7 @@ export async function PATCH(request: Request, { params }: Context) {
         hips: true,
         sleeve: true,
         inseam: true,
+        outseam: true,
         createdAt: true,
         updatedAt: true,
       },

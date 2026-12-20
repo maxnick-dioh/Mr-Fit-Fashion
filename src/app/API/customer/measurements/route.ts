@@ -13,6 +13,7 @@ const measurementFields = [
   "hips",
   "sleeve",
   "inseam",
+  "outseam",
 ] as const;
 
 type MeasurementField = (typeof measurementFields)[number];
@@ -110,6 +111,7 @@ export async function POST(request: Request) {
       hips: null,
       sleeve: null,
       inseam: null,
+      outseam: null,
     };
 
     for (const field of measurementFields) {
@@ -154,6 +156,7 @@ export async function POST(request: Request) {
         hips: true,
         sleeve: true,
         inseam: true,
+        outseam: true,
         createdAt: true,
         updatedAt: true,
       },
