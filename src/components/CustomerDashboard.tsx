@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import LogoutButton from "@/components/LogoutButton";
-import BookingForm from "@/components/BookingForm";
 
 
 type Address = {
@@ -39,6 +38,27 @@ type Order = {
   totalAmount: number | string;
   status: string;
   createdAt: string;
+  updatedAt: string;
+  confirmedAt: string | null;
+  cancelledAt: string | null;
+  cancellationReason: string | null;
+  shipment: {
+    id: string;
+    trackingNumber: string | null;
+    carrier: string | null;
+    shippingCost: number | string;
+    status: string | null;
+    estimatedDelivery: string | null;
+    shippedAt: string | null;
+    deliveredAt: string | null;
+  } | null;
+  payments: {
+    id: string;
+    amount: number | string;
+    status: string;
+    method: string;
+    createdAt: string;
+  }[];
   items: {
     id: string;
     productName: string;
@@ -297,6 +317,13 @@ const removeMeasurement = async (id: string) => {
 };
   const display=(value:string|null|undefined)=>value||"Not added";
   const date=(value:string)=>new Intl.DateTimeFormat("en",{month:"long",day:"numeric",year:"numeric"}).format(new Date(value));
+  
+  const formatMoney = (value: number | string) =>
+  new Intl.NumberFormat("fr-FR", {
+    style: "currency",
+    currency: "XAF",
+    maximumFractionDigits: 0,
+  }).format(Number(value));
 
   return <main className="customer-dashboard">
     <header className="dash-topbar"><Link className="dash-brand" href="/"><span className="dash-monogram">M</span><span><b>Mr Fits Culture</b><small>Dress with Confidence</small></span></Link><button className="dash-mobile-toggle" onClick={()=>setMobileNav(!mobileNav)} aria-expanded={mobileNav} aria-label="Toggle account navigation">☰</button><nav className={`dash-mainnav${mobileNav?" open":""}`} aria-label="Store navigation"><Link href="/">⌂ <span>Home</span></Link><Link href="/collection">▦ <span>Collections⌄</span></Link><Link href="/collection">◆ <span>New Drop</span></Link><Link href="/remote-tailoring">▦ <span>Appointments</span></Link><Link href="/account/orders">▣ <span>Track Order</span></Link></nav><div className="dash-topactions"><Link href="/collection" className="dash-search"><span>Search for styles...</span>⌕</Link><Link href="/collection?cart=open" className="dash-cart" aria-label="Shopping cart">♧<i>0</i></Link><button className="dash-account-toggle" onClick={()=>setAccountOpen(!accountOpen)} aria-expanded={accountOpen}><span className="dash-avatar-small">{profile?.fullName?.[0]||"M"}</span>⌄</button>{accountOpen&&<div className="dash-account-menu"><button onClick={()=>{openSection("Profile");setAccountOpen(false);}}>My profile</button><Link href="/account/orders">My orders</Link><LogoutButton /></div>}</div></header>
@@ -338,7 +365,131 @@ const removeMeasurement = async (id: string) => {
   })}
 </div>
         <button className="dash-danger-link" onClick={()=>removeMeasurement(m.id)}>Remove</button></article>)}</div>:<Empty title="No measurements saved yet" copy="Create a measurement profile for made-to-measure styling." action="Add Measurements" onClick={()=>setMeasurementOpen(true)}/>}</section>}
-        {section==="My Orders"&&<section className="dash-card dash-section-card"><SectionTitle icon="▣" title="My Orders" subtitle="Your order history and delivery progress"/>{ordersLoading?<div className="dash-loading" aria-busy="true"><span className="dash-spinner"/>Loading your orders...</div>:orders.length?<div className="dash-record-grid">{orders.map(order=><article className="dash-record" key={order.id}><div className="dash-record-title"><h3>Order #{order.id.slice(-8)}</h3><span className="dash-role">{order.status}</span></div><p>{date(order.createdAt)} · {order.items.length} {order.items.length===1?"item":"items"}</p><p>Total: {new Intl.NumberFormat("fr-FR",{style:"currency",currency:"XAF",maximumFractionDigits: 0,}).format(Number(order.totalAmount))}</p><ul>{order.items.map(item=><li key={item.id}>{item.productName} × {item.quantity}</li>)}</ul><Link className="dash-text-action" href="/account/orders">View tracking →</Link></article>)}</div>:<Empty title="No orders to show here" copy="Your order history will appear here after you place an order." action="Go to order tracking" href="/account/orders"/>}</section>}
+        {section === "My Orders" && (
+  <section className="dash-card dash-section-card">
+    <SectionTitle
+      icon="▣"
+      title="My Orders"
+      subtitle="Your order history and delivery progress"
+    />
+
+    {ordersLoading ? (
+      <div className="dash-loading" aria-busy="true">
+        <span className="dash-spinner" />
+        Loading your orders...
+      </div>
+    ) : orders.length === 0 ? (
+      <Empty
+        title="No orders yet"
+        copy="Your orders will appear here after you complete a purchase."
+        action="Explore Collection"
+        href="/collection"
+      />
+    ) : (
+      <div className="dash-record-grid">
+        {orders.map((order) => (
+          <article className="dash-record dash-order-card" key={order.id}>
+            <div className="dash-record-title">
+              <div>
+                <small>ORDER REFERENCE</small>
+                <h3>#{order.id.slice(-8).toUpperCase()}</h3>
+              </div>
+              <span className="dash-role">{order.status.replace(/_/g, " ")}</span>
+            </div>
+
+            <p>Placed: {date(order.createdAt)}</p>
+
+            <div className="dash-order-total">
+              <small>Order total</small>
+              <strong>{formatMoney(order.totalAmount)}</strong>
+            </div>
+
+            <div className="dash-order-block">
+              <h4>Items ordered ({order.items.length})</h4>
+              {order.items.map((item) => (
+                <div className="dash-order-item" key={item.id}>
+                  <div>
+                    <strong>{item.productName}</strong>
+                    <small>
+                      Qty: {item.quantity}
+                      {item.selectedSize ? ` · Size: ${item.selectedSize}` : ""}
+                      {item.selectedColor ? ` · Colour: ${item.selectedColor}` : ""}
+                    </small>
+                  </div>
+                  <strong>{formatMoney(Number(item.unitPrice) * item.quantity)}</strong>
+                </div>
+              ))}
+            </div>
+
+            <div className="dash-order-block">
+              <h4>Payment</h4>
+              {order.payments.length ? (
+                order.payments.map((payment) => (
+                  <div className="dash-order-item" key={payment.id}>
+                    <div>
+                      <strong>{payment.method.replace(/_/g, " ")}</strong>
+                      <small>{date(payment.createdAt)}</small>
+                    </div>
+                    <span className="dash-role">
+                      {payment.status.replace(/_/g, " ")}
+                    </span>
+                  </div>
+                ))
+              ) : (
+                <p>No payment record available.</p>
+              )}
+            </div>
+
+            <div className="dash-order-block">
+              <h4>Shipping</h4>
+              {order.shipment ? (
+                <>
+                  <p>Status: {(order.shipment.status || "PENDING").replace(/_/g, " ")}</p>
+                  {order.shipment.carrier && <p>Carrier: {order.shipment.carrier}</p>}
+                  {order.shipment.trackingNumber && (
+                    <p>Tracking number: {order.shipment.trackingNumber}</p>
+                  )}
+                  {order.shipment.shippedAt && (
+                    <p>Shipped: {date(order.shipment.shippedAt)}</p>
+                  )}
+                  {order.shipment.deliveredAt && (
+                    <p>Delivered: {date(order.shipment.deliveredAt)}</p>
+                  )}
+                </>
+              ) : (
+                <p>Shipment details are not available yet.</p>
+              )}
+            </div>
+
+            <div className="dash-order-block">
+              <h4>Production progress</h4>
+              {order.items.map((item) => (
+                <div key={item.id}>
+                  <small>{item.productName}</small>
+                  <p>
+                    Tailoring: {item.tailoringStatus.replace(/_/g, " ")}
+                  </p>
+                  <p>
+                    Production: {item.productionStatus.replace(/_/g, " ")}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {order.cancelledAt && (
+              <div className="dash-error">
+                Cancelled: {date(order.cancelledAt)}
+                {order.cancellationReason && (
+                  <p>Reason: {order.cancellationReason}</p>
+                )}
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+    )}
+  </section>
+)}
         {section==="My Appointments"&&<section className="dash-card dash-section-card"><SectionTitle icon="▦" title="My Appointments" subtitle="Plan a visit with our tailoring team"/><Empty title="No appointment history available" copy="Appointment requests can be made through our existing booking form." action="Book Appointment" href="/remote-tailoring"/></section>}
         {section==="My Wishlist"&&<section className="dash-card dash-section-card"><SectionTitle icon="♡" title="My Wishlist" subtitle="Pieces you have your eye on"/><Empty title="Your wishlist is waiting" copy="Explore the collection and find a piece worth keeping." action="Explore Collection" href="/collection"/></section>}
         {section==="Settings"&&<section className="dash-card dash-section-card"><SectionTitle icon="⚙" title="Account Preferences" subtitle="Manage your personal preferences"/><div className="dash-setting-row"><div><b>Preferred measurement unit</b><small>Use this unit when creating measurement profiles.</small></div><div className="dash-unit"><button className={unit==="CM"?"selected":""} onClick={()=>{setUnit("CM")}}>CM</button><button className={unit==="IN"?"selected":""} onClick={()=>{setUnit("IN")}}>IN</button></div></div><div className="dash-setting-row"><div><b>Contact information</b><small>{profile.email} · {display(profile.phone)}</small></div><button className="dash-outline" onClick={()=>setEditing(true)}>Edit profile</button></div><div className="dash-setting-row"><div><b>Email notifications</b><small>Notification preferences are not connected yet.</small></div><input type="checkbox" disabled aria-label="Email notifications unavailable"/></div></section>}
@@ -348,7 +499,7 @@ const removeMeasurement = async (id: string) => {
     </section></div>
     {editing&&profile&&<div className="dash-modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setEditing(false)}}><form className="dash-modal" onSubmit={saveProfile}><button type="button" className="dash-modal-close" onClick={()=>setEditing(false)} aria-label="Close">×</button><p className="dash-eyebrow">ACCOUNT DETAILS</p><h2>Edit profile</h2><label>Full name<input required minLength={2} maxLength={100} value={name} onChange={e=>setName(e.target.value)}/></label><label>Email address<input type="email" value={profile.email} readOnly/></label><label>Phone number<input type="tel" maxLength={30} value={phone} onChange={e=>setPhone(e.target.value)}/></label>{error&&<p className="dash-form-error">{error}</p>}<div className="dash-modal-actions"><button type="button" className="dash-outline" onClick={()=>{setName(profile.fullName);setPhone(profile.phone||"");setEditing(false);setError("")}}>Cancel</button><button className="dash-primary" disabled={saving}>{saving?"Saving...":"Save changes"}</button></div></form></div>}
     {addressOpen&&<div className="dash-modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setAddressOpen(false)}}><form className="dash-modal dash-modal-wide" onSubmit={saveAddress}><button type="button" className="dash-modal-close" onClick={()=>setAddressOpen(false)} aria-label="Close">×</button><p className="dash-eyebrow">DELIVERY DETAILS</p><h2>Add address</h2><div className="dash-form-grid">{([["fullName","Recipient name"],["phone","Phone number"],["street","Street address"],["city","City"],["region","State / region"],["postalCode","Postal code"],["country","Country"]] as const).map(([key,label])=><label key={key}>{label}<input required={key !== "postalCode"} value={addressForm[key]} onChange={e=>setAddressForm({...addressForm,[key]:e.target.value})}/></label>)}</div><div className="dash-modal-actions"><button type="button" className="dash-outline" onClick={()=>setAddressOpen(false)}>Cancel</button><button className="dash-primary" disabled={saving}>{saving ? "Saving..." : "Save address"}</button></div></form></div>}
-    {measurementOpen&&<div className="dash-modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setMeasurementOpen(false)}}><form className="dash-modal dash-modal-wide" onSubmit={saveMeasurements}><button type="button" className="dash-modal-close" onClick={()=>setMeasurementOpen(false)} aria-label="Close">×</button><p className="dash-eyebrow">MADE TO MEASURE</p><h2>Measurement profile</h2><div className="dash-form-grid"><label>Profile name<input value={measurementName} onChange={e=>setMeasurementName(e.target.value)} maxLength={60}/></label><label>Unit<select value={unit} onChange={e=>setUnit(e.target.value)}><option>CM</option><option>IN</option></select></label>{Object.keys(blankMeasurements).map(key=><label key={key}>{key.replace(/([A-Z])/g," $1")} ({unit})<input type="number" min="0.1" max="300" step="0.1" value={measurementForm[key as keyof typeof blankMeasurements]} onChange={e=>setMeasurementForm({...measurementForm,[key]:e.target.value})}/></label>)}</div><div className="dash-modal-actions"><button type="button" className="dash-outline" onClick={()=>setMeasurementOpen(false)}>Cancel</button><button className="dash-primary" disabled={saving}>{saving ? "Saving..." : "Save address"}</button></div></form></div>}
+    {measurementOpen&&<div className="dash-modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setMeasurementOpen(false)}}><form className="dash-modal dash-modal-wide" onSubmit={saveMeasurements}><button type="button" className="dash-modal-close" onClick={()=>setMeasurementOpen(false)} aria-label="Close">×</button><p className="dash-eyebrow">MADE TO MEASURE</p><h2>Measurement profile</h2><div className="dash-form-grid"><label>Profile name<input value={measurementName} onChange={e=>setMeasurementName(e.target.value)} maxLength={60}/></label><label>Unit<select value={unit} onChange={e=>setUnit(e.target.value)}><option>CM</option><option>IN</option></select></label>{Object.keys(blankMeasurements).map(key=><label key={key}>{key.replace(/([A-Z])/g," $1")} ({unit})<input type="number" min="0.1" max="300" step="0.1" value={measurementForm[key as keyof typeof blankMeasurements]} onChange={e=>setMeasurementForm({...measurementForm,[key]:e.target.value})}/></label>)}</div><div className="dash-modal-actions"><button type="button" className="dash-outline" onClick={()=>setMeasurementOpen(false)}>Cancel</button><button className="dash-primary" disabled={saving}>{saving ? "Saving..." : "Save measurements"}</button></div></form></div>}
   </main>;
 }
 

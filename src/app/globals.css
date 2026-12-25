@@ -2173,3 +2173,53 @@ header {
     animation: none;
   }
 }
+
+
+
+
+.dash-order-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.dash-order-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px;
+  background: rgba(128, 128, 128, 0.08);
+  border-radius: 10px;
+}
+
+.dash-order-total strong {
+  font-size: 20px;
+}
+
+.dash-order-block {
+  border-top: 1px solid rgba(128, 128, 128, 0.2);
+  padding-top: 14px;
+}
+
+.dash-order-block h4 {
+  margin-bottom: 12px;
+}
+
+.dash-order-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+
+.dash-order-item > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.dash-order-item small,
+.dash-order-block small {
+  opacity: 0.7;
+}
